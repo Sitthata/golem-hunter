@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://8bpsn3rp31xp"]
 
 [ext_resource type="Script" uid="uid://ko6wegtq0k4s" path="res://scenes/boss/golem_boss.gd" id="1_7fql5"]
+[ext_resource type="PackedScene" uid="uid://cmwvgve5c3iro" path="res://scenes/boss/golem_projectile.tscn" id="2_18vad"]
 
 [sub_resource type="Animation" id="Animation_7fql5"]
 length = 0.001
@@ -39,6 +40,58 @@ tracks/2/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_ngomf"]
+resource_name = "dash"
+length = 1.0001
+loop_mode = 1
+step = 1.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [37]
+}
+
+[sub_resource type="Animation" id="Animation_5uwhc"]
+resource_name = "dash_recovery"
+length = 0.80001
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [37, 36, 34, 32, 31, 30, 30]
+}
+
+[sub_resource type="Animation" id="Animation_q8m1s"]
+resource_name = "dash_windup"
+length = 0.66667503
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [30, 31, 32, 33, 34, 35, 36]
 }
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_18vad"]
@@ -86,6 +139,71 @@ tracks/2/keys = {
 "values": [0, 1, 2, 3]
 }
 
+[sub_resource type="Animation" id="Animation_y5nfn"]
+resource_name = "range_attack"
+length = 0.30001
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [28]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"spawn_projectile"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_142ad"]
+resource_name = "range_recovery"
+length = 0.5000125
+step = 0.125
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.25, 0.375),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [24, 22, 21, 20]
+}
+
+[sub_resource type="Animation" id="Animation_vy5ll"]
+resource_name = "range_attack"
+length = 1.0000083
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [20, 21, 22, 23, 24, 25, 26, 27, 28]
+}
+
 [sub_resource type="Animation" id="Animation_18vad"]
 resource_name = "walk"
 step = 0.16666667
@@ -129,7 +247,13 @@ tracks/2/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_q8m1s"]
 _data = {
 &"RESET": SubResource("Animation_7fql5"),
+&"dash": SubResource("Animation_ngomf"),
+&"dash_recovery": SubResource("Animation_5uwhc"),
+&"dash_windup": SubResource("Animation_q8m1s"),
 &"idle": SubResource("Animation_mu7ui"),
+&"range_attack": SubResource("Animation_y5nfn"),
+&"range_recovery": SubResource("Animation_142ad"),
+&"range_windup": SubResource("Animation_vy5ll"),
 &"walk": SubResource("Animation_18vad")
 }
 
@@ -137,8 +261,12 @@ _data = {
 radius = 19.0
 height = 40.0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_18vad"]
+radius = 11.0
+
 [node name="Golem" type="CharacterBody2D" unique_id=1101075085]
 script = ExtResource("1_7fql5")
+projectile_scene = ExtResource("2_18vad")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1379528651]
 texture_filter = 1
@@ -148,12 +276,35 @@ vframes = 10
 libraries/ = SubResource("AnimationLibrary_q8m1s")
 
 [node name="DebugLabel" type="Label" parent="." unique_id=1350510925]
-offset_left = -25.0
-offset_top = -53.0
-offset_right = 15.0
-offset_bottom = -30.0
+offset_left = -20.0
+offset_top = -51.0
+offset_right = 20.0
+offset_bottom = -28.0
 text = "test"
 horizontal_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=200698257]
 shape = SubResource("CapsuleShape2D_7fql5")
+
+[node name="StateTimer" type="Timer" parent="." unique_id=1269092718]
+one_shot = true
+
+[node name="AttackCooldownTimer" type="Timer" parent="." unique_id=1692590641]
+one_shot = true
+
+[node name="HitBoxes" type="Node2D" parent="." unique_id=1098441849]
+
+[node name="BodyHitbox" type="Area2D" parent="HitBoxes" unique_id=295203164]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxes/BodyHitbox" unique_id=1610532154]
+shape = SubResource("CapsuleShape2D_18vad")
+
+[node name="ProjectileSpawnPoint" type="Marker2D" parent="." unique_id=1346921445]
+position = Vector2(23, -9)
+
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]
+[connection signal="timeout" from="StateTimer" to="." method="_on_state_timer_timeout"]
+[connection signal="timeout" from="AttackCooldownTimer" to="." method="_on_attack_cooldown_timeout"]
+[connection signal="body_entered" from="HitBoxes/BodyHitbox" to="." method="_on_body_hitbox_entered"]
