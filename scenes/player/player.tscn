@@ -310,12 +310,10 @@ animations = [{
 radius = 5.0
 height = 38.0
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qek5x"]
-radius = 6.0
-height = 64.0
-
 [node name="Player" type="CharacterBody2D" unique_id=539346787]
+z_index = 1
 script = ExtResource("1_75vfm")
+camera_zoom = 4.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=586924027]
 zoom = Vector2(2, 2)
@@ -329,12 +327,10 @@ animation = &"attack_moveset_1"
 position = Vector2(0, -3)
 shape = SubResource("CapsuleShape2D_7obkq")
 
-[node name="AttackArea" type="Area2D" parent="." unique_id=571659155]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=477258800]
-position = Vector2(48, 8)
-rotation = -1.5707964
-shape = SubResource("CapsuleShape2D_qek5x")
-disabled = true
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1642237805]
+[node name="HealthLabel" type="Label" parent="." unique_id=434280603]
+offset_left = -20.0
+offset_top = -49.0
+offset_right = 20.0
+offset_bottom = -26.0
+text = "100"
+horizontal_alignment = 1
