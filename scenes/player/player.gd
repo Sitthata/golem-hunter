@@ -10,21 +10,13 @@ const SPEED = 220
 const JUMP_VELOCITY = -400.0
 const GRAVITY = 980.0
 
-const ATTACK_1_ACTIVE_FRAMES := [0]
-const ATTACK_2_ACTIVE_FRAMES := [1]
-
 enum State { IDLE, RUN, JUMP_START, JUMP_MIDAIR, JUMP_FALL, ATTACK_1, ATTACK_2 }
 
 var state: State = State.IDLE
 var attack_queued := false
 
 func _ready() -> void:
-	hitbox_shape_1.disabled = true
-	hitbox_shape_2.disabled = true
 	animated_sprite_2d.animation_finished.connect(_on_animation_finished)
-	animated_sprite_2d.frame_changed.connect(_on_frame_changed)
-	attack_hitbox_1.area_entered.connect(_on_hitbox_area_entered)
-	attack_hitbox_2.area_entered.connect(_on_hitbox_area_entered)
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -103,17 +95,3 @@ func _on_animation_finished() -> void:
 		State.ATTACK_2:
 			attack_queued = false
 			_enter_state(State.IDLE)
-
-func _on_frame_changed() -> void:
-	match state:
-		State.ATTACK_1:
-			hitbox_shape_1.disabled = animated_sprite_2d.frame not in ATTACK_1_ACTIVE_FRAMES
-		State.ATTACK_2:
-			hitbox_shape_2.disabled = animated_sprite_2d.frame not in ATTACK_2_ACTIVE_FRAMES
-		_:
-			hitbox_shape_1.disabled = true
-			hitbox_shape_2.disabled = true
-
-func _on_hitbox_area_entered(area: Area2D) -> void:
-	if area.has_method("take_damage"):
-		area.take_damage(10)

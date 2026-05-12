@@ -318,7 +318,7 @@ height = 64.0
 script = ExtResource("1_75vfm")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=586924027]
-zoom = Vector2(3, 3)
+zoom = Vector2(2, 2)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=803179002]
 texture_filter = 1
