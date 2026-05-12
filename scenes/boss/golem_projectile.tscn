@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://cmwvgve5c3iro"]
+
+[ext_resource type="Script" uid="uid://0woigywr05fo" path="res://scenes/boss/golem_projectile.gd" id="1_klynd"]
+[ext_resource type="Texture2D" uid="uid://bna5xads1kwtc" path="res://assets/character/boss/weapon-sheet/arm_projectile.png" id="1_rmfoy"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_klynd"]
+radius = 3.0
+height = 16.0
+
+[node name="GolemProjectile" type="Area2D" unique_id=167136572]
+scale = Vector2(1.5, 1.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_klynd")
+homing_duration = 2.0
+lifetime = 5.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1080915019]
+texture_filter = 1
+texture = ExtResource("1_rmfoy")
+offset = Vector2(-27, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2141748440]
+rotation = -1.5707964
+shape = SubResource("CapsuleShape2D_klynd")
+
+[node name="LifetimeTimer" type="Timer" parent="." unique_id=1051154885]
+one_shot = true
