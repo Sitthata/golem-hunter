@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://d2o7mufnsxxw4"]
+
+[ext_resource type="Script" uid="uid://crdympo5rr2r7" path="res://scenes/player/gun/bullet.gd" id="1_3mjwo"]
+[ext_resource type="Texture2D" uid="uid://cplr5v6ip0h5q" path="res://assets/weapons/Fire Pixel Bullet 16x16.png" id="2_k4nm5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q7fx0"]
+atlas = ExtResource("2_k4nm5")
+region = Rect2(336, 0, 64, 16)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3mjwo"]
+radius = 1.0
+height = 4.0
+
+[node name="Bullet" type="Area2D" unique_id=1982601146]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("1_3mjwo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=915310419]
+texture_filter = 1
+texture = SubResource("AtlasTexture_q7fx0")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1644518638]
+position = Vector2(0, 0.5)
+rotation = -1.5707964
+shape = SubResource("CapsuleShape2D_3mjwo")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -7,7 +7,7 @@ extends CharacterBody2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var health_label: Label = $HealthLabel
 @onready var camera: Camera2D = $Camera2D
-
+@onready var gun_pivot: Node2D = $GunPivot
 
 # ─────────────────────────────────────────────
 #  EXPORTS
@@ -28,7 +28,7 @@ extends CharacterBody2D
 # ─────────────────────────────────────────────
 #  STATE MACHINE
 # ─────────────────────────────────────────────
-enum State { IDLE, RUN, JUMP_START, JUMP_MIDAIR, JUMP_FALL, ATTACK_1, ATTACK_2 }
+enum State { IDLE, RUN, JUMP_START, JUMP_MIDAIR, JUMP_FALL }
 
 var state: State = State.IDLE : set = set_state
 var previous_state: State = State.IDLE
@@ -40,6 +40,7 @@ var previous_state: State = State.IDLE
 var attack_queued := false
 var health: int
 var is_invincible := false
+var facing_direction := 1
 
 
 # ─────────────────────────────────────────────
@@ -61,6 +62,8 @@ func _physics_process(delta: float) -> void:
 
 	_handle_input(direction)
 	_handle_physics(delta, direction)
+	_update_aim()
+	_on_shoot_input()
 
 	move_and_slide()
 	_check_state_transitions(direction)
@@ -69,37 +72,23 @@ func _physics_process(delta: float) -> void:
 func _handle_input(direction: float) -> void:
 	# Jump — only from ground, not during attacks
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		if state not in [State.ATTACK_1, State.ATTACK_2]:
-			velocity.y = jump_velocity
-			set_state(State.JUMP_START)
+		velocity.y = jump_velocity
+		set_state(State.JUMP_START)
 
-	# Attack — queue if already in ATTACK_1, otherwise start
-	if Input.is_action_just_pressed("attack"):
-		if state == State.ATTACK_1:
-			attack_queued = true
-		elif state != State.ATTACK_2:
-			set_state(State.ATTACK_1)
-
-	# Flip sprite to face movement direction (not during attacks)
-	if direction != 0 and state not in [State.ATTACK_1, State.ATTACK_2]:
+	# Flip sprite to face movement directio
+	if direction != 0:
+		facing_direction = int(sign(direction))
 		animated_sprite_2d.flip_h = direction < 0
 
 
 func _handle_physics(delta: float, direction: float) -> void:
 	match state:
-		State.ATTACK_1, State.ATTACK_2:
-			velocity.y += gravity * delta
-			velocity.x = 0
 		_:
 			velocity.y += gravity * delta
 			velocity.x = direction * speed
 
 
 func _check_state_transitions(direction: float) -> void:
-	# Attacks transition via animation_finished — don't interrupt them here
-	if state in [State.ATTACK_1, State.ATTACK_2]:
-		return
-
 	var new_state: State
 	if is_on_floor():
 		new_state = State.RUN if direction != 0 else State.IDLE
@@ -111,6 +100,22 @@ func _check_state_transitions(direction: float) -> void:
 		new_state = State.JUMP_FALL
 
 	set_state(new_state)
+	
+func _update_aim() -> void:
+	# aim is in facing-local space: x=1 always forward, scale.x handles world flip
+	var aim := Vector2(1.0, 0.0)
+	if Input.is_action_pressed("ui_up"):
+		aim.y = -1.0
+	elif Input.is_action_pressed("ui_down"):
+		aim.y = 1.0
+	
+	gun_pivot.scale.x = facing_direction
+	gun_pivot.rotation = aim.angle() * facing_direction
+
+
+func _on_shoot_input() -> void:
+	if Input.is_action_just_pressed("shoot"):
+		gun_pivot.get_node("Shotgun").shoot()
 
 
 # ─────────────────────────────────────────────
@@ -137,11 +142,6 @@ func _enter_state(new_state: State) -> void:
 			animated_sprite_2d.play("jump_midair")
 		State.JUMP_FALL:
 			animated_sprite_2d.play("jump_fall")
-		State.ATTACK_1:
-			attack_queued = false
-			animated_sprite_2d.play("attack_moveset_1")
-		State.ATTACK_2:
-			animated_sprite_2d.play("attack_moveset_2")
 
 
 func _exit_state(_old_state: State) -> void:
@@ -176,9 +176,4 @@ func _start_i_frames() -> void:
 #  SIGNAL CALLBACKS
 # ─────────────────────────────────────────────
 func _on_animation_finished() -> void:
-	match state:
-		State.ATTACK_1:
-			set_state(State.ATTACK_2 if attack_queued else State.IDLE)
-		State.ATTACK_2:
-			attack_queued = false
-			set_state(State.IDLE)
+	pass

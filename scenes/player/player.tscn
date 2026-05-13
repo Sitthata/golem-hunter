@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://ckyptrl738e2l" path="res://assets/character/player/11 - attack 3.png" id="3_5gtgg"]
 [ext_resource type="Texture2D" uid="uid://0ea8obrt2ljf" path="res://assets/character/player/3 - jump.png" id="4_qek5x"]
 [ext_resource type="Texture2D" uid="uid://cpawmbqw27fjd" path="res://assets/character/player/2 - Run.png" id="5_5gtgg"]
+[ext_resource type="PackedScene" uid="uid://65bry1rc82f8" path="res://scenes/player/gun/shotgun.tscn" id="9_5gtgg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wva7c"]
 atlas = ExtResource("2_qek5x")
@@ -308,7 +309,7 @@ animations = [{
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7obkq"]
 radius = 5.0
-height = 38.0
+height = 32.0
 
 [node name="Player" type="CharacterBody2D" unique_id=539346787]
 z_index = 1
@@ -321,10 +322,10 @@ zoom = Vector2(2, 2)
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=803179002]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_wva7c")
-animation = &"attack_moveset_1"
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1087463102]
-position = Vector2(0, -3)
+position = Vector2(-1, -3)
 shape = SubResource("CapsuleShape2D_7obkq")
 
 [node name="HealthLabel" type="Label" parent="." unique_id=434280603]
@@ -334,3 +335,10 @@ offset_right = 20.0
 offset_bottom = -26.0
 text = "100"
 horizontal_alignment = 1
+
+[node name="GunPivot" type="Node2D" parent="." unique_id=761049999]
+
+[node name="Shotgun" parent="GunPivot" unique_id=1899919244 instance=ExtResource("9_5gtgg")]
+position = Vector2(6, -3)
+scale = Vector2(0.5, 0.5)
+arc = 20.0

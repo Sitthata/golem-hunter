@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://65bry1rc82f8"]
+
+[ext_resource type="Texture2D" uid="uid://q6fd3gnqm38g" path="res://assets/weapons/Shotgun Game Asset.png" id="1_mawwr"]
+[ext_resource type="Script" uid="uid://bftwqlkh12ro1" path="res://scenes/player/gun/gun.gd" id="2_yhxge"]
+[ext_resource type="PackedScene" uid="uid://d2o7mufnsxxw4" path="res://scenes/player/gun/bullet.tscn" id="3_mjqfm"]
+
+[node name="Shotgun" type="Sprite2D" unique_id=1899919244]
+texture_filter = 1
+texture = ExtResource("1_mawwr")
+script = ExtResource("2_yhxge")
+bullet = ExtResource("3_mjqfm")
+
+[node name="MuzzlePoint" type="Marker2D" parent="." unique_id=1193453378]
+position = Vector2(26, -4)
