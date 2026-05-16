@@ -1,17 +1,19 @@
 class_name GolemBoss
 extends CharacterBody2D
 
-## Golem Boss — POC: IDLE + FOLLOW + DASH
+## Golem Boss — IDLE + FOLLOW + DASH + MELEE
 ##
 ## Node tree for this stage:
 ##   GolemBoss (CharacterBody2D)
 ##   ├── Sprite2D
 ##   ├── AnimationPlayer
 ##   ├── CollisionShape2D
+##   ├── MeleeRaycast        (RayCast2D — points forward, detects close player)
 ##   ├── StateTimer          (Timer, one_shot = true)
 ##   ├── AttackCooldownTimer (Timer, one_shot = true)
-##   ├── Hitboxes/
-##   │   └── DashHitbox      (Area2D + CollisionShape2D)
+##   ├── HitBoxes/
+##   │   ├── BodyHitbox      (Area2D + CollisionShape2D)
+##   │   └── MeleeHitbox     (Area2D + CollisionShape2D — fist/slam area)
 ##   └── DebugLabel          (Label)
 ##
 ## Player node must be in the "player" group.
@@ -29,6 +31,7 @@ enum State {
 	RANGE_WINDUP,
 	RANGE_ATTACK,
 	RANGE_RECOVERY,
+	MELEE_ATTACK,
 
 	# -- uncomment when ready --
 	#HURT,
@@ -64,6 +67,11 @@ var previous_state: State = State.IDLE
 ## Damage dealt when dashing through the player
 @export var dash_damage := 20
 
+@export_group("Melee Attack")
+## How far the RayCast2D reaches — also controls the hitbox trigger range
+@export var melee_range := 90.0
+@export var melee_damage := 30
+
 @export_group("Health")
 @export var max_health := 500
 
@@ -92,7 +100,10 @@ var health: int
 @onready var state_timer: Timer = $StateTimer
 @onready var attack_cooldown_timer: Timer = $AttackCooldownTimer
 ## Single hitbox — enabled/disabled per state. CollisionShape2D is physics only.
+@onready var hitboxes: Node2D = $HitBoxes
 @onready var body_hitbox: Area2D = $HitBoxes/BodyHitbox
+@onready var melee_hitbox: Area2D = $HitBoxes/MeleeHitbox
+@onready var melee_raycast: RayCast2D = $MeleeRaycast
 
 ## -- restore with hurtbox --
 #@onready var hurtbox: Area2D = $Hurtbox
@@ -105,6 +116,8 @@ var health: int
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	health = max_health
+
+	melee_hitbox.body_entered.connect(_on_melee_hitbox_body_entered)
 
 	## -- restore with hurtbox --
 	#hurtbox.area_entered.connect(_on_hurtbox_area_entered)
@@ -148,9 +161,10 @@ func _handle_follow_physics() -> void:
 		set_state(State.FOLLOW)
 		return
 
-	var direction: float = sign(player.global_position.x - global_position.x)
+	var direction: float = signf(player.global_position.x - global_position.x)
 	velocity.x = direction * follow_speed
 	sprite.flip_h = direction < 0.0
+	hitboxes.scale.x = direction
 
 
 func _handle_dash_physics(delta: float) -> void:
@@ -227,6 +241,12 @@ func _enter_state(new_state: State) -> void:
 			body_hitbox.monitoring = false
 			state_timer.start(range_recovery_duration)
 
+		State.MELEE_ATTACK:
+			animation_player.play("melee_attack")
+			body_hitbox.monitoring = false
+			_face_player()
+			# MeleeHitbox is enabled/disabled by AnimationPlayer method tracks
+
 		## -- restore with hurt/dead --
 		#State.HURT:
 		#	animation_player.play("hurt")
@@ -241,6 +261,8 @@ func _exit_state(old_state: State) -> void:
 	match old_state:
 		State.DASHING:
 			velocity.x = 0.0
+		State.MELEE_ATTACK:
+			pass  # CollisionShape2D.disabled is managed by AnimationPlayer
 
 
 # ─────────────────────────────────────────────
@@ -253,7 +275,9 @@ func _has_player() -> bool:
 func _face_player() -> void:
 	if _has_player():
 		sprite.flip_h = player.global_position.x < global_position.x
-		projectile_spawn.position.x = absf(projectile_spawn.position.x) * (-1.0 if sprite.flip_h else 1.0)
+		var dir := -1.0 if sprite.flip_h else 1.0
+		hitboxes.scale.x = dir
+		projectile_spawn.position.x = absf(projectile_spawn.position.x) * dir
 
 
 ## -- restore with health system --
@@ -297,6 +321,16 @@ func _on_attack_cooldown_timeout() -> void:
 func _try_attack() -> void:
 	if not _has_player():
 		return
+
+	# Point raycast toward player and check for close-range contact
+	var to_player := signf(player.global_position.x - global_position.x)
+	melee_raycast.target_position = Vector2(melee_range * to_player, 0.0)
+	melee_raycast.force_raycast_update()
+
+	if melee_raycast.is_colliding() and melee_raycast.get_collider() == player:
+		set_state(State.MELEE_ATTACK)
+		return
+
 	var dist := global_position.distance_to(player.global_position)
 	if dist <= dash_range:
 		set_state(State.DASH_WINDUP)
@@ -317,6 +351,9 @@ func _on_animation_finished(_anim_name: String) -> void:
 	match _anim_name:
 		"range_attack":
 			set_state(State.RANGE_RECOVERY)
+		"melee_attack":
+			set_state(State.IDLE)
+			attack_cooldown_timer.start(attack_cooldown)
 		## -- restore with hurt/dead --
 		#"hurt": set_state(State.FOLLOW if _has_player() else State.IDLE)
 		#"death": queue_free()
@@ -326,6 +363,11 @@ func _on_animation_finished(_anim_name: String) -> void:
 #func _on_hurtbox_area_entered(area: Area2D) -> void:
 #	if area.has_method("get_damage"):
 #		take_damage(area.get_damage())
+
+func _on_melee_hitbox_body_entered(body: Node2D) -> void:
+	if body.has_method("take_damage"):
+		body.take_damage(melee_damage)
+
 
 ## Called by AnimationPlayer at the projectile release frame.
 func spawn_projectile() -> void:

@@ -24,3 +24,5 @@ collision_layer = 4
 dash_duration = 0.5
 dash_windup_duration = 0.5
 dash_recovery_duration = 0.5
+melee_range = 30.0
+melee_damage = 100
